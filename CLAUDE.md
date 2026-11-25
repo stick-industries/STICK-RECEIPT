@@ -65,3 +65,23 @@ Ver `README.md` para el mapa de archivos. Lo que no está ahí:
 - **2026-09-29 — publicada.** Repo público y Pages activados; el sitio tardó unos 45 s en responder. El logo de los PDF pasó a la versión de fondo blanco, recortada al contenido y más grande, y se quitó la leyenda repetida debajo. Al publicar cambios: subir `VERSION` en `service-worker.js`.
 - **2026-09-29 — cuenta de cobro CC-001.** Primer uso real: se emitió la primera cuenta de cobro con `tools/emitir-pdf.mjs` (el mismo generador de la app, sin navegador). Ajuste de última hora: el bloque de firma se compactó de 36 a 30 mm para que una cuenta de cobro con las dos cajas de datos completas siga cabiendo en una hoja.
 - **2026-09-29 — v1.0.0.** Construida en una tarde a partir de la petición de una cuenta de cobro. Se probó de punta a punta con datos reales en el navegador integrado y se dejó el navegador limpio al terminar. Hallazgos que costaron: los iconos SVG sin tamaño se expanden a todo el botón (regla `.btn-* svg`), el `requestAnimationFrame` pospuesto (decisión 11), y una firma escaneada de 4,4 MB que hubo que recortar y reducir a 180 KB.
+
+## 7. Modo oscuro v3 «Negro puro» (2026-11-24)
+
+El modo oscuro pasó al STICK UI SYSTEM v3; el claro («Campo y Vidrio», `html.light`) no se tocó. Cambios en
+`estilos.css` (y `theme-color` de `index.html` a `#000000`):
+
+- **Tokens de `:root`**: fondo `#000000`, rampa zinc neutra, tinta `#ffffff`, colores de sistema iOS,
+  tarjeta opaca `--v-fondo:#1c1c1e` sin borde ni sombra, `--v-fondo-2:#2c2c2e`, `--v-blur:none`, masas/grano
+  en 0. Como la app ya usaba `--sup`, `--sup-2` y `--campo-input`, esos tres pasan a `#2c2c2e`, `#3a3a3c` y
+  `#2c2c2e` (foco `#3a3a3c`).
+- **Claro**: el bloque `html.light` solo ganó `--v-fondo-2` y `--v-blur`, para conservar su vidrio.
+- **Bloque final «OSCURO v3»**: piezas sueltas sobre la página (`.stat`, buscador, botones del header) =
+  `#1c1c1e`; dentro de una tarjeta (`.card`, `.item`, `.it`, `.totales`, `.muestra`) = `#2c2c2e`; campos dentro
+  de un ítem del editor = `#3a3a3c`. Dock translúcido `rgba(28,28,30,.72)`; insignias y avisos de error con los
+  colores iOS.
+- **No se tocó**: el diseño del PDF generado ni sus colores (`pdf.js`).
+- **Pendiente (decisión)**: `manifest.json` conserva `background_color`/`theme_color` `#15161b`; cambiarlos a
+  `#000000` afecta a la pantalla de arranque de la app instalada en ambos temas, por eso no se movieron.
+- **Verificado** en servidor local, en oscuro: inicio, editor de cuenta de cobro (tarjetas, campos, ítem,
+  totales, interruptores) y claro sin cambios por tokens. No se recorrieron Ajustes ni Historial.
