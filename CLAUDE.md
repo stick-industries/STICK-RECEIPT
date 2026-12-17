@@ -85,3 +85,7 @@ El modo oscuro pasó al STICK UI SYSTEM v3; el claro («Campo y Vidrio», `html.
   `#000000` afecta a la pantalla de arranque de la app instalada en ambos temas, por eso no se movieron.
 - **Verificado** en servidor local, en oscuro: inicio, editor de cuenta de cobro (tarjetas, campos, ítem,
   totales, interruptores) y claro sin cambios por tokens. No se recorrieron Ajustes ni Historial.
+
+
+## 2026-12-17 — Mudanza a stick-industries
+El repo pasó a la organización `stick-industries` (orden del Señor Stick: todo lo de GitHub Pages va ahí). Dirección nueva: **https://stick-industries.github.io/STICK-RECEIPT/**; la vieja redirige desde un repo-aviso en ZafiroSad que no se borra. `origin` local: `https://github.com/stick-industries/STICK-RECEIPT.git`.
