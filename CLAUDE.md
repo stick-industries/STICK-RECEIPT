@@ -16,7 +16,7 @@ Bitácora viva. **Leer primero, siempre, antes de tocar nada.**
 - **Ajustes** en hoja inferior (`abrirHoja`, §11); los formularios siguen en `abrirPantalla`.
 - La píldora se coloca una sola vez al arrancar, ya visible la app: antes un arranque aplazado podía devolverla a Inicio.
 - Íconos de instalación aplanados a `#1E1F1F` y con dirección `?v=6` (esto sí está publicado).
-- **Ícono para iOS (`?v=7`, 2026-12-21, en prueba):** con los íconos del iPhone en modo oscuro, iOS cambiaba el grafito por su degradado casi negro. Ahora va en PNG RGBA con un filo de 2 % en `#202121` (`icono_ios.py`, STICK UI SYSTEM `nucleo/marca`). Si se regenera el ícono, volver a pasarlo por ahí. Falta que él lo confirme.
+- **Ícono para iOS (`?v=8`, 2026-12-21, sin publicar):** con los íconos del iPhone en modo oscuro, iOS cambiaba el grafito por su degradado casi negro (`#1E1E1E` → `#101010`). La `?v=7` (RGBA con filo) no lo resolvió. Ahora el fondo lleva una textura muy fina (±9 tonos, bloques de 2 px) hecha con `icono_ios.py` (STICK UI SYSTEM, `nucleo/marca`). Este dibujo se probó en la pantalla de inicio de su iPhone: el fondo queda en grafito parejo. **Si se regenera el ícono, volver a pasarlo por ahí.** Falta publicarlo y que él reinstale la app. Archivo: `apple-touch-icon.png`, desde `icon-512.png`.
 - **Verificado** en local a 320, 375 y 1280 px, claro y oscuro, sin errores de consola. Falta un iPhone real.
 
 ## v1.4.0 — interfaz, conversión de documentos y respaldo en un toque (2026-12-21)
