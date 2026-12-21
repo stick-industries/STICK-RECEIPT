@@ -443,3 +443,42 @@ html:not(.light) .it .field input:focus,html:not(.light) .it .field select:focus
 html:not(.light) .pill.on{border-color:var(--tinta)}
 
 @media (max-width:900px){ .card{background:var(--v-solido);backdrop-filter:none;-webkit-backdrop-filter:none} }  /* en el celular, opaca */
+
+/* ── v1.4.0: portada compacta, filas que se abren al tocarlas y barra del editor ── */
+.top-inner{justify-content:space-between}
+.tipos{grid-template-columns:1fr 1fr}
+.tipo{flex-direction:column;align-items:flex-start;gap:12px;padding:14px}
+.tipo .ico{width:42px;height:42px;border-radius:14px}
+.tipo .tx{width:100%}
+.tipo .tx b{font-size:14px;line-height:1.25}
+.tipo:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center}
+.arranque{margin-bottom:18px}
+.arranque>b{font-size:15px;color:var(--tinta)}
+.arranque .sub{margin:4px 0 14px}
+.item-abrir{display:block;width:100%;padding:0;background:none;border:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.item-abrir:active{opacity:.7}
+.item .acc{align-items:center}
+.item .acc svg{width:14px;height:14px}
+.item .der-acc{display:flex;gap:8px;margin-left:auto}
+.mas>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;font-weight:700;color:var(--zinc-300);padding:6px 0}
+.mas>summary::-webkit-details-marker{display:none}
+.mas>summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);
+  margin:-4px 4px 0 0;transition:transform .2s ease}
+.mas[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.mas[open]>summary{margin-bottom:12px}
+.cli-res{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cli-res>div{flex:1 1 100%;min-width:0;margin-bottom:4px}
+.cli-res b{display:block;font-size:15px;color:var(--tinta);overflow-wrap:anywhere}
+.cli-res span{font-size:12px;color:var(--zinc-500)}
+.cli-res .btn-secondary{flex:1;padding:9px 14px;font-size:11px}
+.barra{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:14px;margin-top:22px;
+  padding:10px 10px 10px 20px;border-radius:999px;background:var(--v-solido);border:1px solid var(--v-borde);box-shadow:0 14px 40px -12px rgba(0,0,0,.55)}
+.barra>div{flex:1;min-width:0}
+.barra span{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--zinc-500)}
+.barra b{font-size:17px;color:var(--tinta);white-space:nowrap}
+.barra .btn-primary{flex:none;padding:13px 18px}
+.barra .btn-primary:only-child{flex:1;margin-left:-10px}
+/* Cabecera §7: la flecha de la marca a la izquierda, los dos controles a la derecha */
+.flecha{width:58px;height:20px;flex:none;color:var(--tinta)}
+.top-der{display:flex;align-items:center;gap:14px}

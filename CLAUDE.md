@@ -8,6 +8,24 @@ Bitácora viva. **Leer primero, siempre, antes de tocar nada.**
 - **Publicado el 2026-12-20**, con su visto bueno, y revisado en línea.
 - Service worker `stickreceipt-v1.3.0`. El acento `#15161b` de los documentos PDF no se tocó: es del documento, no de la app.
 
+## v1.4.0 — interfaz, conversión de documentos y respaldo en un toque (2026-12-21)
+**Publicado el 2026-12-21.** Service worker `stickreceipt-v1.4.0`.
+- **Datos por defecto:** la mudanza del 2026-12-17 cambió el origen y el `localStorage` no viaja entre direcciones; es la causa
+  probable de que la app apareciera vacía. Si falta el emisor, el inicio ofrece **Cargar respaldo** (`privado/mis-datos.json`).
+  Usa `importar(texto, 'completar')`: toma todo del respaldo sin perder lo emitido en ese equipo. Sigue sin haber datos en el sitio.
+- **Inicio:** sin rótulo «STICK RECEIPT» ni subtítulos, tipos en dos columnas y los tres documentos recientes.
+- **Editor:** cliente primero (resumido si ya está elegido), luego ítems y totales; número, fecha, estado, formato y color
+  plegados al final; barra fija con el total y «Guardar y PDF».
+- **Convertir** (`CONVERSIONES`, `convertirDoc`): cotización → cobro u orden; orden → cobro o acta; cobro → recibo. El recibo
+  lleva el número de la cuenta como referencia y, si no queda saldo, la marca como pagada.
+- **Ítems ya usados** (`itemsFrecuentes`) en un menú del editor, y días que lleva por cobrar cada cuenta.
+- **Logo:** el Señor Stick eligió la opción A (recibo con borde dentado). De ella salen `LOGO.png` y los cuatro íconos. Fuente: `Downloads/logos-stick-receipt/opcion-a.png`.
+- **Verificado** en local con datos ficticios, en 375 px oscuro y 1280 px claro, sin errores de consola; pruebas de `tools/` en orden. Falta un iPhone real.
+
+## Flecha en la cabecera (UI SYSTEM §6 y §7, 2026-12-21)
+- La flecha de STICK INDUSTRIES va a la izquierda de la cabecera; los controles, a la derecha.
+- **Publicado el 2026-12-21** con el visto bueno del Señor Stick.
+
 ## 1. Qué es
 
 Herramienta del Señor Stick para emitir en PDF, cuando quiera y desde cualquier dispositivo, sus **cuentas de cobro, cotizaciones, recibos de pago, órdenes de servicio y actas de entrega**. Nació el 2026-09-29 porque una empresa cliente pidió una cuenta de cobro como soporte de un pago, y el Señor Stick pidió "algo completo, para no volver a pedírtelo".

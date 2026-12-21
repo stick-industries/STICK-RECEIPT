@@ -81,28 +81,43 @@ export const abrirEditor = (docInicial, {nuevo = false, alCerrar} = {}) => {
       ${cfg.valores ? `<div class="sub-t num" data-sub="${i}">${dinero(aNumero(it.c) * aNumero(it.v))}</div>` : ''}
     </div>`;
 
-  const itemsBloque = () => `
-    ${doc.items.map(itemHTML).join('')}
-    <button type="button" class="btn-secondary" data-agregar style="width:100%">${ICONOS.mas} Agregar ítem</button>`;
-
-  const clienteBloque = () => {
-    const opts = st.clientes.map((c) => `<option value="${esc(c.id)}"${c.id === doc.clienteId ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('');
+  const itemsBloque = () => {
+    const usados = A.itemsFrecuentes();
     return `
-      ${st.clientes.length ? `<div class="field"><label>Cargar cliente guardado</label><select data-cliente-sel><option value="">- Escribir uno nuevo -</option>${opts}</select></div>` : ''}
-      ${campoHTML({k: 'cliente.nombre', label: 'Nombre o razón social', valor: doc.cliente.nombre, ph: 'Empresa S.A.S.'})}
-      <div class="row2">
-        <div class="field"><label>Tipo de documento</label><select data-k="cliente.tipoDoc">${['NIT', 'CC', 'CE', 'Pasaporte'].map((t) => `<option${t === doc.cliente.tipoDoc ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
-        ${campoHTML({k: 'cliente.doc', label: 'Número', valor: doc.cliente.doc, ph: '900.123.456-7'})}
-      </div>
-      ${campoHTML({k: 'cliente.contacto', label: 'Contacto (opcional)', valor: doc.cliente.contacto})}
-      ${campoHTML({k: 'cliente.direccion', label: 'Dirección', valor: doc.cliente.direccion})}
-      <div class="row2">
-        ${comboHTML({k: 'cliente.ciudad', label: 'Ciudad', opciones: CIUDADES, valor: doc.cliente.ciudad})}
-        ${campoHTML({k: 'cliente.telefono', label: 'Teléfono', valor: doc.cliente.telefono, modo: 'tel'})}
-      </div>
-      ${campoHTML({k: 'cliente.correo', label: 'Correo', tipo: 'email', valor: doc.cliente.correo})}
-      ${interruptorHTML('guardarCliente', 'Guardar este cliente para la próxima vez', doc.guardarCliente)}`;
+    ${doc.items.map(itemHTML).join('')}
+    <button type="button" class="btn-secondary" data-agregar style="width:100%">${ICONOS.mas} Agregar ítem</button>
+    ${usados.length ? `<div class="field" style="margin:12px 0 0"><select data-usado aria-label="Usar un ítem anterior"><option value="">Usar un ítem anterior…</option>${usados.map((u, i) =>
+      `<option value="${i}">${esc(u.d.length > 60 ? u.d.slice(0, 60) + '…' : u.d)}${cfg.valores && u.v ? ` · ${esc(dinero(u.v))}` : ''}</option>`).join('')}</select></div>` : ''}`;
   };
+
+  /* Con cliente ya elegido se ve un resumen; los campos salen al tocar «Editar» o al escribir uno nuevo. */
+  let clienteAbierto = !doc.cliente.nombre;
+  const clienteBloque = () => {
+    const c = doc.cliente;
+    if (!clienteAbierto) {
+      return `<div class="cli-res"><div><b>${esc(c.nombre)}</b><span>${esc([c.doc ? `${c.tipoDoc} ${c.doc}` : '', c.ciudad].filter(Boolean).join(' · ') || 'Sin más datos')}</span></div>
+        <button type="button" class="btn-secondary" data-cli="editar">Editar</button><button type="button" class="btn-secondary" data-cli="cambiar">Cambiar</button></div>`;
+    }
+    const opts = st.clientes.map((x) => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('');
+    return `
+      ${st.clientes.length ? `<div class="field"><label>Cliente guardado</label><select data-cliente-sel><option value="">Elegir…</option>${opts}</select></div>` : ''}
+      ${campoHTML({k: 'cliente.nombre', label: 'Nombre o razón social', valor: c.nombre, ph: 'Empresa S.A.S.'})}
+      <div class="row2">
+        <div class="field"><label>Documento</label><select data-k="cliente.tipoDoc">${['NIT', 'CC', 'CE', 'Pasaporte'].map((t) => `<option${t === c.tipoDoc ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+        ${campoHTML({k: 'cliente.doc', label: 'Número', valor: c.doc, ph: '900.123.456-7'})}
+      </div>
+      <details class="mas"${c.contacto || c.direccion || c.telefono || c.correo ? ' open' : ''}><summary>Más datos del cliente</summary>
+        ${campoHTML({k: 'cliente.contacto', label: 'Contacto', valor: c.contacto})}
+        ${campoHTML({k: 'cliente.direccion', label: 'Dirección', valor: c.direccion})}
+        <div class="row2">
+          ${comboHTML({k: 'cliente.ciudad', label: 'Ciudad', opciones: CIUDADES, valor: c.ciudad})}
+          ${campoHTML({k: 'cliente.telefono', label: 'Teléfono', valor: c.telefono, modo: 'tel'})}
+        </div>
+        ${campoHTML({k: 'cliente.correo', label: 'Correo', tipo: 'email', valor: c.correo})}
+      </details>
+      ${interruptorHTML('guardarCliente', 'Guardar para la próxima vez', doc.guardarCliente)}`;
+  };
+  const pintarCliente = () => { form.querySelector('[data-cliente]').innerHTML = clienteBloque(); };
 
   const ajustesBloque = () => `
     ${cfg.ajustes ? interruptorHTML('_ajustes', 'Descuento, IVA y retenciones', conAjustes.on) : ''}
@@ -149,7 +164,16 @@ export const abrirEditor = (docInicial, {nuevo = false, alCerrar} = {}) => {
   const armar = () => {
     form.innerHTML = `
       <div class="reveal">
-        ${seccion('Documento', `
+        ${seccion('Cliente', `<div data-cliente>${clienteBloque()}</div>`)}
+        ${seccion(cfg.valores ? 'Ítems y valores' : 'Ítems entregados', `<div data-items>${itemsBloque()}</div>`)}
+        ${seccion(cfg.concepto, areaHTML({k: 'concepto', label: 'Texto', valor: doc.concepto, ph: cfg.ph, filas: 3}))}
+        ${cfg.valores ? seccion('Totales', ajustesBloque()) : ''}
+        ${camposTipo() ? seccion('Condiciones', camposTipo()) : ''}
+        ${pagoBloque() ? seccion('Pago y declaraciones', pagoBloque()) : ''}
+        ${seccion('Notas y firma', `
+          ${areaHTML({k: 'notas', label: doc.tipo === 'cot' ? 'Notas y condiciones' : 'Observaciones', valor: doc.notas, ph: 'Opcional', filas: 3})}
+          ${interruptorHTML('incluirFirma', st.emisor.firma ? 'Incluir mi firma escaneada' : 'Incluir firma (cargue una en Ajustes)', doc.incluirFirma && !!st.emisor.firma)}`)}
+        <details class="card pad mas seccion"><summary>Número, fecha y apariencia</summary>
           <div class="row2">
             ${campoHTML({k: 'num', label: 'Número', valor: doc.num})}
             ${campoHTML({k: 'fecha', label: 'Fecha', tipo: 'date', valor: doc.fecha})}
@@ -158,35 +182,26 @@ export const abrirEditor = (docInicial, {nuevo = false, alCerrar} = {}) => {
           <div class="field"><label>Estado</label><select data-k="estado">${Object.entries(A.ESTADOS).map(([k, v]) => `<option value="${k}"${k === doc.estado ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
           <div class="field"><label>Formato del PDF</label><select data-k="estilo">${Object.entries(A.ESTILOS_PDF).map(([k, v]) => `<option value="${k}"${k === doc.estilo ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
           ${colorHTML({k: 'acento', label: 'Color de este documento', valor: doc.acento, paleta: A.PALETA})}
-          ${st.emisor.logo ? rangoHTML({k: 'logoEscala', label: 'Tamaño del logo', valor: String(aNumero(doc.logoEscala) || 100), min: 40, max: 220, paso: 5}) : ''}`)}
-        ${seccion('Cliente', clienteBloque())}
-        ${seccion(cfg.concepto, areaHTML({k: 'concepto', label: 'Texto', valor: doc.concepto, ph: cfg.ph, filas: 4}))}
-        ${seccion(cfg.valores ? 'Ítems y valores' : 'Ítems entregados', `<div data-items>${itemsBloque()}</div>`)}
-        ${cfg.valores ? seccion('Totales', ajustesBloque()) : ''}
-        ${camposTipo() ? seccion('Condiciones', camposTipo()) : ''}
-        ${pagoBloque() ? seccion('Pago y declaraciones', pagoBloque()) : ''}
-        ${seccion('Notas y firma', `
-          ${areaHTML({k: 'notas', label: doc.tipo === 'cot' ? 'Notas y condiciones' : 'Observaciones', valor: doc.notas, ph: 'Opcional', filas: 3})}
-          ${interruptorHTML('incluirFirma', st.emisor.firma ? 'Incluir mi firma escaneada' : 'Incluir firma (cargue una en Ajustes)', doc.incluirFirma && !!st.emisor.firma)}`)}
-        <div class="seccion" style="margin-top:26px">
-          <div class="btn-fila">
-            <button class="btn-primary" data-guardar-pdf style="flex:2 1 220px">${ICONOS.pdf} Guardar y descargar PDF</button>
-            <button class="btn-secondary" data-guardar>Guardar</button>
-          </div>
-          <div class="btn-fila" style="margin-top:10px">
-            <button class="btn-secondary" data-vista-movil>${ICONOS.ojo} Ver PDF</button>
-            <button class="btn-secondary" data-compartir>${ICONOS.compartir} Compartir</button>
-            ${nuevo ? '' : `<button class="btn-danger" data-borrar>${ICONOS.basura} Eliminar</button>`}
-          </div>
-          <div data-confirmar style="margin-top:12px"></div>
+          ${st.emisor.logo ? rangoHTML({k: 'logoEscala', label: 'Tamaño del logo', valor: String(aNumero(doc.logoEscala) || 100), min: 40, max: 220, paso: 5}) : ''}
+        </details>
+        <div class="btn-fila" style="margin-top:22px">
+          <button class="btn-secondary" data-guardar>Guardar</button>
+          <button class="btn-secondary" data-vista-movil>${ICONOS.ojo} Ver PDF</button>
+          <button class="btn-secondary" data-compartir>${ICONOS.compartir} Compartir</button>
+          ${nuevo ? '' : `<button class="btn-danger" data-borrar>${ICONOS.basura} Eliminar</button>`}
         </div>
-      </div>`;
+        <div data-confirmar style="margin-top:12px"></div>
+      </div>
+      <div class="barra">${cfg.valores ? '<div><span>Total</span><b class="num" data-total-barra></b></div>' : ''}
+        <button class="btn-primary" data-guardar-pdf>${ICONOS.pdf} Guardar y PDF</button></div>`;
     refrescarTotales();
   };
 
   /* ── totales en vivo ── */
   const refrescarTotales = () => {
     const t = A.calcular(doc);
+    const barra = form.querySelector('[data-total-barra]');
+    if (barra) barra.textContent = dinero(t.total);
     const caja = form.querySelector('[data-totales]');
     if (caja) {
       const filas = [];
@@ -262,8 +277,19 @@ export const abrirEditor = (docInicial, {nuevo = false, alCerrar} = {}) => {
         doc.cliente = {nombre: c.nombre, tipoDoc: c.tipoDoc, doc: c.doc, direccion: c.direccion, ciudad: c.ciudad, correo: c.correo, telefono: c.telefono, contacto: c.contacto};
         doc.clienteId = c.id;
       } else doc.clienteId = '';
-      const cuerpo = form.querySelector('[data-cliente-sel]').closest('.card');
-      cuerpo.innerHTML = clienteBloque();
+      clienteAbierto = !c;
+      pintarCliente();
+      programar();
+      return;
+    }
+    if (t.matches('[data-usado]')) {
+      const u = A.itemsFrecuentes()[+t.value];
+      if (t.value === '' || !u) return;
+      const nuevoItem = {d: u.d, c: 1, u: u.u, v: u.v};
+      const libre = doc.items.findIndex((it) => !it.d.trim() && !aNumero(it.v));
+      if (libre >= 0) doc.items[libre] = nuevoItem; else doc.items.push(nuevoItem);
+      form.querySelector('[data-items]').innerHTML = itemsBloque();
+      refrescarTotales();
       programar();
       return;
     }
@@ -309,6 +335,13 @@ export const abrirEditor = (docInicial, {nuevo = false, alCerrar} = {}) => {
         if (k === 'incluirFirma' && doc.incluirFirma && !st.emisor.firma) { doc.incluirFirma = false; b.classList.remove('on'); aviso('Cargue su firma en Ajustes, Marca'); }
       }
       refrescarTotales();
+      programar();
+      return;
+    }
+    if (b.dataset.cli) {
+      if (b.dataset.cli === 'cambiar') { doc.cliente = A.docVacio(doc.tipo, doc.fecha).cliente; doc.clienteId = ''; }
+      clienteAbierto = true;
+      pintarCliente();
       programar();
       return;
     }
@@ -362,6 +395,9 @@ export const abrirEditor = (docInicial, {nuevo = false, alCerrar} = {}) => {
     const era = A.obtener().docs.some((d) => d.id === c.id);
     if (!A.guardarDoc(c)) return false;
     if (!era) { doc.numSugerido = ''; }
+    // Un recibo sin saldo que nace de una cuenta de cobro la deja pagada.
+    const origen = emitir && c.tipo === 'rec' && !c.saldo && A.obtener().docs.find((d) => d.id === c.origenId);
+    if (origen && origen.estado !== 'pagado') { origen.estado = 'pagado'; A.guardarDoc(origen); }
     return true;
   };
 

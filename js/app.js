@@ -12,11 +12,11 @@ import {blobDePdf, nombreDePdf} from './pdf.js';
 const $ = (s, r = document) => r.querySelector(s);
 
 const INFO_TIPO = {
-  cc: {ico: ICONOS.cobro, desc: 'Para cobrar un trabajo o servicio sin factura. La que pide una empresa como soporte.'},
-  cot: {ico: ICONOS.cotizacion, desc: 'Propuesta económica con ítems, validez, anticipo y condiciones.'},
-  rec: {ico: ICONOS.recibo, desc: 'Constancia de que recibió un pago, total o abono, con el saldo pendiente.'},
-  os: {ico: ICONOS.orden, desc: 'Autoriza y describe un servicio antes de ejecutarlo, con fechas y firmas.'},
-  ent: {ico: ICONOS.entrega, desc: 'Deja constancia de lo que se entregó y de quién lo recibió conforme.'},
+  cc: ICONOS.cobro,
+  cot: ICONOS.cotizacion,
+  rec: ICONOS.recibo,
+  os: ICONOS.orden,
+  ent: ICONOS.entrega,
 };
 
 const filtro = {tipo: 'todos', texto: ''};
@@ -82,20 +82,53 @@ const pintarVista = (id) => {
 const pintarNuevo = () => {
   const st = A.obtener();
   const faltan = !(st.emisor.nombre && st.emisor.numDoc);
+  const recientes = [...st.docs].sort((a, b) => b.editado - a.editado).slice(0, 3);
   $('#v-nuevo').innerHTML = `
-    <div class="vista-cab animate-page"><h1 class="h1">Nuevo documento</h1>
-      <p class="sub" style="margin-top:6px">Elija qué quiere emitir. El PDF sale listo para enviar.</p></div>
-    ${faltan ? `<button class="fila" data-ajustes style="margin-bottom:18px"><span class="izq">${ICONOS.usuario}<span>Complete sus datos de emisor</span></span><span class="alerta">Pendiente</span></button>` : ''}
+    <div class="vista-cab animate-page"><h1 class="h1">Nuevo documento</h1></div>
+    ${faltan ? `<div class="card pad arranque"><b>Faltan sus datos</b>
+      <p class="sub">Cargue su respaldo y quedan listos sus datos, cuentas, logo, firma y clientes.</p>
+      <div class="btn-fila"><button class="btn-primary" data-cargar>${ICONOS.subir} Cargar respaldo</button>
+        <button class="btn-secondary" data-ajustes>Escribirlos</button></div>
+      <input type="file" accept="application/json,.json" data-archivo hidden></div>` : ''}
     <div class="tipos reveal">${Object.entries(A.TIPOS_DOC).map(([k, t]) => `
-      <button class="tipo" data-tipo="${k}"><span class="ico">${INFO_TIPO[k].ico}</span>
-        <span class="tx"><b>${esc(t.nombre)}</b><span>${esc(INFO_TIPO[k].desc)}</span></span>
-        <span class="nx num">${esc(A.proximoNumero(k))}</span></button>`).join('')}</div>`;
+      <button class="tipo" data-tipo="${k}"><span class="ico">${INFO_TIPO[k]}</span>
+        <span class="tx"><b>${esc(t.nombre)}</b><span class="num">${esc(A.proximoNumero(k))}</span></span></button>`).join('')}</div>
+    ${recientes.length ? `<div class="seccion"><p class="rotulo">Recientes</p><div class="lista">${recientes.map(itemDoc).join('')}</div></div>` : ''}`;
   $('#v-nuevo').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.ajustes !== undefined) abrirAjustes(refrescar);
+    else if (b.dataset.cargar !== undefined) $('#v-nuevo [data-archivo]').click();
     else if (b.dataset.tipo) abrirEditor(A.docVacio(b.dataset.tipo, hoyISO()), {nuevo: true, alCerrar: refrescar});
+    else accionDoc(b);
   };
+  $('#v-nuevo').onchange = async (e) => {
+    const f = e.target.matches('[data-archivo]') && e.target.files[0];
+    if (!f) return;
+    try { A.importar(await f.text(), 'completar'); aviso('Datos cargados'); refrescar(); }
+    catch (err) { aviso(err.message || 'No se pudo cargar', true); }
+  };
+};
+
+/* Botones de una fila de documento; los comparten Emitir e Historial. */
+const accionDoc = (b) => {
+  const st = A.obtener();
+  const doc = st.docs.find((d) => d.id === b.dataset.id);
+  if (!doc) return;
+  const acc = b.dataset.acc;
+  if (acc === 'abrir') abrirEditor(doc, {alCerrar: refrescar});
+  else if (acc === 'pdf') {
+    try { descargar(blobDePdf(st, doc), nombreDePdf(doc, st.emisor)); aviso('PDF descargado'); }
+    catch (err) { aviso('No se pudo generar el PDF: ' + err.message, true); }
+  } else if (acc === 'dup' || acc === 'conv') {
+    const c = acc === 'dup' ? A.duplicarDoc(doc.id, hoyISO()) : A.convertirDoc(doc.id, b.dataset.destino, hoyISO());
+    if (c) abrirEditor(c, {nuevo: true, alCerrar: refrescar});
+  } else if (acc === 'pagado') {
+    doc.estado = 'pagado';
+    A.guardarDoc(doc);
+    aviso('Marcado como pagado');
+    refrescar();
+  }
 };
 
 /* ── Historial ── */
@@ -144,41 +177,29 @@ const pintarHistorial = () => {
   cont.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    const id = b.dataset.id;
-    if (!id) return;
-    const doc = st.docs.find((d) => d.id === id);
-    if (!doc) return;
-    if (b.dataset.acc === 'abrir') abrirEditor(doc, {alCerrar: refrescar});
-    else if (b.dataset.acc === 'pdf') {
-      try { descargar(blobDePdf(A.obtener(), normalizarDoc(doc)), nombreDePdf(doc, st.emisor)); aviso('PDF descargado'); }
-      catch (err) { aviso('No se pudo generar el PDF: ' + err.message, true); }
-    } else if (b.dataset.acc === 'dup') {
-      const c = A.duplicarDoc(id, hoyISO());
-      if (c) abrirEditor(c, {nuevo: true, alCerrar: refrescar});
-    } else if (b.dataset.acc === 'pagado') {
-      doc.estado = 'pagado';
-      A.guardarDoc(doc);
-      aviso('Marcado como pagado');
-      pintarHistorial();
-    }
+    accionDoc(b);
   };
 };
 
-const normalizarDoc = (d) => d; // los documentos guardados ya llevan los números convertidos
+const diasDesde = (iso) => Math.round((new Date(hoyISO() + 'T00:00') - new Date(iso + 'T00:00')) / 864e5);
 
 const itemDoc = (d) => {
   const t = A.TIPOS_DOC[d.tipo];
-  const valores = d.tipo !== 'ent';
-  const puedePagar = (d.tipo === 'cc' || d.tipo === 'os' || d.tipo === 'cot') && d.estado !== 'pagado' && d.estado !== 'anulado';
+  const id = esc(d.id);
+  const abierto = d.estado !== 'pagado' && d.estado !== 'anulado';
+  const dias = d.tipo === 'cc' && d.estado === 'emitido' ? diasDesde(d.fecha) : 0;
+  const pasos = d.estado === 'anulado' ? [] : A.CONVERSIONES[d.tipo] || [];
   return `
     <div class="item">
-      <div class="r1"><b class="trunca">${esc(t.corto)} ${esc(d.num)}</b><span class="badge ${esc(d.estado)}">${esc(A.ESTADOS[d.estado] || d.estado)}</span></div>
-      <div class="r2"><span class="trunca">${esc(d.cliente.nombre || 'Sin cliente')} · ${esc(fechaCorta(d.fecha))}</span>${valores ? `<span class="tot num">${esc(dinero(totalDoc(d)))}</span>` : ''}</div>
+      <button class="item-abrir" data-acc="abrir" data-id="${id}" aria-label="Abrir ${esc(t.corto)} ${esc(d.num)}">
+        <span class="r1"><b class="trunca">${esc(d.cliente.nombre || 'Sin cliente')}</b><span class="badge ${esc(d.estado)}">${esc(A.ESTADOS[d.estado] || d.estado)}</span></span>
+        <span class="r2"><span class="trunca">${dias > 0 ? `${esc(d.num)} · hace ${dias} ${dias === 1 ? 'día' : 'días'}` : `${esc(t.corto)} ${esc(d.num)} · ${esc(fechaCorta(d.fecha))}`}</span>${d.tipo !== 'ent' ? `<span class="tot num">${esc(dinero(totalDoc(d)))}</span>` : ''}</span>
+      </button>
       <div class="acc">
-        <button class="btn-secondary" data-acc="abrir" data-id="${esc(d.id)}">${ICONOS.editar} Abrir</button>
-        <button class="btn-secondary" data-acc="pdf" data-id="${esc(d.id)}">${ICONOS.pdf} PDF</button>
-        <button class="btn-secondary" data-acc="dup" data-id="${esc(d.id)}">${ICONOS.copiar} Duplicar</button>
-        ${puedePagar ? `<button class="btn-secondary" data-acc="pagado" data-id="${esc(d.id)}">${ICONOS.cheque} Pagado</button>` : ''}
+        ${d.tipo === 'cc' && abierto ? `<button class="btn-secondary" data-acc="pagado" data-id="${id}">${ICONOS.cheque} Pagado</button>` : ''}
+        ${pasos.map(([k, n]) => `<button class="btn-secondary" data-acc="conv" data-destino="${k}" data-id="${id}">${INFO_TIPO[k]} ${esc(n)}</button>`).join('')}
+        <span class="der-acc"><button class="icon-btn chico" data-acc="dup" data-id="${id}" aria-label="Duplicar" title="Duplicar">${ICONOS.copiar}</button>
+        <button class="icon-btn chico" data-acc="pdf" data-id="${id}" aria-label="Descargar PDF" title="Descargar PDF">${ICONOS.pdf}</button></span>
       </div>
     </div>`;
 };
@@ -187,8 +208,7 @@ const itemDoc = (d) => {
 const pintarClientes = () => {
   const cl = A.obtener().clientes;
   $('#v-clientes').innerHTML = `
-    <div class="vista-cab animate-page"><h1 class="h1">Clientes</h1>
-      <p class="sub" style="margin-top:6px">Guárdelos una vez y cárguelos con un toque al emitir.</p></div>
+    <div class="vista-cab animate-page"><h1 class="h1">Clientes</h1></div>
     <div class="lista reveal">${cl.map((c) => `
       <button class="item" data-c="${esc(c.id)}"><div class="r1"><b class="trunca">${esc(c.nombre)}</b></div>
         <div class="r2"><span class="trunca">${esc([c.doc ? `${c.tipoDoc} ${c.doc}` : '', c.ciudad].filter(Boolean).join(' · ') || 'Sin más datos')}</span></div></button>`).join('') ||

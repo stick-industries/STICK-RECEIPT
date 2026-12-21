@@ -200,9 +200,42 @@ export const duplicarDoc = (id, hoy) => {
   c.numSugerido = c.num;
   c.fecha = hoy;
   c.estado = 'borrador';
+  delete c.origenId;
   c.creado = Date.now();
   c.editado = Date.now();
   return c;
+};
+
+/* ── Convertir un documento en el siguiente paso ───────────────────────
+   Cotización aceptada → cuenta de cobro u orden; orden → cobro o acta; cuenta pagada → recibo.
+   Se copian cliente, ítems, impuestos y apariencia; número, fecha y lo propio del tipo nacen nuevos. */
+export const CONVERSIONES = {
+  cot: [['cc', 'Cobrar'], ['os', 'Orden']],
+  os: [['cc', 'Cobrar'], ['ent', 'Entrega']],
+  cc: [['rec', 'Recibo']],
+};
+export const convertirDoc = (id, destino, hoy) => {
+  const o = estado.docs.find((d) => d.id === id);
+  if (!o || !(CONVERSIONES[o.tipo] || []).some(([t]) => t === destino)) return null;
+  const n = docVacio(destino, hoy);
+  const copia = JSON.parse(JSON.stringify(o));
+  for (const k of ['cliente', 'clienteId', 'concepto', 'items', 'descPct', 'descVal', 'ivaPct', 'retPct', 'retEtiqueta',
+    'estilo', 'acento', 'logoEscala', 'incluirFirma']) if (copia[k] !== undefined) n[k] = copia[k];
+  if (destino !== 'rec' && destino !== 'ent' && copia.pagoId) n.pagoId = copia.pagoId;
+  if (destino === 'rec') n.referencia = o.num;
+  if (copia.receptor && (destino === 'os' || destino === 'ent')) { n.receptor = copia.receptor; n.cargoReceptor = copia.cargoReceptor; }
+  n.origenId = o.id;
+  return n;
+};
+
+/** Ítems ya usados, del más reciente al más viejo y sin repetir descripción, para no volver a escribirlos. */
+export const itemsFrecuentes = (tope = 30) => {
+  const vistos = new Map();
+  [...estado.docs].sort((a, b) => b.editado - a.editado).forEach((d) => d.items.forEach((it) => {
+    const k = (it.d || '').trim().toLowerCase();
+    if (k && !vistos.has(k)) vistos.set(k, {d: it.d.trim(), u: it.u, v: aNumero(it.v) || 0});
+  }));
+  return [...vistos.values()].slice(0, tope);
 };
 
 /* ── Cálculo de totales ─────────────────────────────────────────────── */
@@ -237,6 +270,11 @@ export const importar = (texto, modo = 'reemplazar') => {
     estado.clientes = unir(estado.clientes, nuevo.clientes);
     estado.pagos = unir(estado.pagos, nuevo.pagos);
     estado.docs = unir(estado.docs, nuevo.docs);
+    // «completar»: equipo sin configurar. Toma del respaldo todo lo demás sin perder lo que ya se emitió aquí.
+    if (modo === 'completar') {
+      Object.keys(nuevo.numeracion).forEach((k) => { nuevo.numeracion[k].sig = Math.max(nuevo.numeracion[k].sig, estado.numeracion[k]?.sig || 1); });
+      estado = {...nuevo, clientes: estado.clientes, pagos: estado.pagos, docs: estado.docs};
+    }
   }
   return guardar();
 };
