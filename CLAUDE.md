@@ -8,7 +8,7 @@ Bitácora viva. **Leer primero, siempre, antes de tocar nada.**
 - **Publicado el 2026-12-20**, con su visto bueno, y revisado en línea.
 - Service worker `stickreceipt-v1.3.0`. El acento `#15161b` de los documentos PDF no se tocó: es del documento, no de la app.
 
-## v1.6.0 — vista de iPad y computador (UI SYSTEM §5.5, 2026-12-21) — local, sin publicar
+## v1.6.0 — vista de iPad y computador (UI SYSTEM §5.5, 2026-12-21) — publicada el 2026-12-21, con su visto bueno
 Service worker `stickreceipt-v1.6.0`. Todo el CSS va en el bloque «v1.6.0» al final de `estilos.css`; en `js/app.js` solo
 se envolvieron las piezas (`.nv-dos`, `.nv-principal`, `.nv-lateral`, `.hi-filtros`, `.hi-lista`, `.cl-lista`).
 - **El celular no cambia.** Desde 768 px el contenido sube de 560 a 1440 px.
