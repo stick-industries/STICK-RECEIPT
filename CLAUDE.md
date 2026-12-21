@@ -2,6 +2,12 @@
 
 Bitácora viva. **Leer primero, siempre, antes de tocar nada.**
 
+## Fondo grafito STICK (UI SYSTEM v6, 2026-12-20) — manda sobre lo anterior
+- **Regla del Señor Stick:** `#1E1F1F`, el fondo del logo de STICK INDUSTRIES, es el fondo de la app en oscuro **y el de su
+  ícono**. Claro: `#F4F4F2`. Tarjetas de vidrio neutro con radio 14 px, en los dos modos. Sin luces ni masas en el fondo.
+- Hecho en la rama local `grafito-stick`; **sin publicar** hasta su visto bueno.
+- Service worker `stickreceipt-v1.3.0`. El acento `#15161b` de los documentos PDF no se tocó: es del documento, no de la app.
+
 ## 1. Qué es
 
 Herramienta del Señor Stick para emitir en PDF, cuando quiera y desde cualquier dispositivo, sus **cuentas de cobro, cotizaciones, recibos de pago, órdenes de servicio y actas de entrega**. Nació el 2026-09-29 porque una empresa cliente pidió una cuenta de cobro como soporte de un pago, y el Señor Stick pidió "algo completo, para no volver a pedírtelo".

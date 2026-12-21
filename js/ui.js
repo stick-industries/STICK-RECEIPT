@@ -43,7 +43,7 @@ export const aplicarTema = (tema) => {
   document.documentElement.classList.toggle('light', tema === 'claro');
   try { localStorage.setItem('stick:tema', tema === 'claro' ? 'claro' : 'oscuro'); } catch (e) { /* sin almacenamiento */ }
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = tema === 'claro' ? '#f1f2f5' : '#15161b';
+  if (meta) meta.content = tema === 'claro' ? '#f4f4f2' : '#1e1f1f';
 };
 export const temaActual = () => (document.documentElement.classList.contains('light') ? 'claro' : 'oscuro');
 
