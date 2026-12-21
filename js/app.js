@@ -3,7 +3,7 @@
 
 import * as A from './almacen.js';
 import {esc, dinero, fechaCorta, hoyISO, iniciales, descargar} from './util.js';
-import {ICONOS, aplicarTema, aviso, montarDock, abrirPantalla, confirmarEn, comboHTML} from './ui.js';
+import {ICONOS, aplicarTema, aviso, montarNavegacion, abrirPantalla, confirmarEn, comboHTML} from './ui.js';
 import {CIUDADES} from './opciones.js';
 import {abrirEditor} from './editor.js';
 import {abrirAjustes} from './ajustes.js';
@@ -37,16 +37,24 @@ const iniciar = () => {
   $('.fab').innerHTML = ICONOS.mas;
   $('.fab').addEventListener('click', () => abrirFormularioCliente(A.clienteVacio(), true));
 
-  const nav = $('nav.dock');
-  nav.querySelectorAll('.dock-btn').forEach((b) => { b.innerHTML = ICONOS[b.dataset.icono]; });
-  dock = montarDock(nav, (id) => cambiarVista(id));
-  requestAnimationFrame(() => dock.elegir('nuevo', true));
+  dock = montarNavegacion({
+    dock: $('nav.dock'),
+    riel: $('nav.riel'),
+    secciones: [
+      {id: 'nuevo', texto: 'Inicio', icono: ICONOS.inicio},
+      {id: 'historial', texto: 'Historial', icono: ICONOS.historial},
+      {id: 'clientes', texto: 'Clientes', icono: ICONOS.clientes},
+    ],
+    alElegir: (id) => cambiarVista(id),
+    alAjustes: () => abrirAjustes(refrescar),
+  });
   if (document.fonts?.ready) document.fonts.ready.then(() => dock.elegir(vistaActual, true));
 
   pintarAvatar();
   cambiarVista('nuevo', true);
   $('#app').hidden = false;
   $('#carga').remove();
+  dock.elegir(vistaActual, true); // ya visible: se puede medir
   registrarSW();
 };
 
@@ -68,7 +76,7 @@ const cambiarVista = (id, silencioso) => {
   vistaActual = id;
   document.querySelectorAll('.vista').forEach((v) => v.classList.toggle('on', v.id === `v-${id}`));
   $('.fab').hidden = id !== 'clientes';
-  if (!silencioso) window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  if (!silencioso) window.scrollTo(0, 0);
   pintarVista(id);
 };
 

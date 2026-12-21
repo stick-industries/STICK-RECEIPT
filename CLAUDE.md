@@ -8,6 +8,16 @@ Bitácora viva. **Leer primero, siempre, antes de tocar nada.**
 - **Publicado el 2026-12-20**, con su visto bueno, y revisado en línea.
 - Service worker `stickreceipt-v1.3.0`. El acento `#15161b` de los documentos PDF no se tocó: es del documento, no de la app.
 
+## v1.5.0 — dock, riel, inicio y ajustes como BUDGETS (2026-12-21)
+**Publicado el 2026-12-21** con el visto bueno del Señor Stick. Service worker `stickreceipt-v1.5.0`.
+- **Dock:** píldora por recorte, sin rebote, a 16 px del borde (UI SYSTEM §8). El anterior rebotaba y era más ancho: es el que él notó «raro».
+- **Riel lateral** desde 768 px (§9); el dock queda solo para el celular. Ambos salen de `montarNavegacion` (`js/ui.js`).
+- **Inicio** con el símbolo de los cuatro cuadros.
+- **Ajustes** en hoja inferior (`abrirHoja`, §11); los formularios siguen en `abrirPantalla`.
+- La píldora se coloca una sola vez al arrancar, ya visible la app: antes un arranque aplazado podía devolverla a Inicio.
+- Íconos de instalación aplanados a `#1E1F1F` y con dirección `?v=6` (esto sí está publicado).
+- **Verificado** en local a 320, 375 y 1280 px, claro y oscuro, sin errores de consola. Falta un iPhone real.
+
 ## v1.4.0 — interfaz, conversión de documentos y respaldo en un toque (2026-12-21)
 **Publicado el 2026-12-21.** Service worker `stickreceipt-v1.4.0`.
 - **Datos por defecto:** la mudanza del 2026-12-17 cambió el origen y el `localStorage` no viaja entre direcciones; es la causa

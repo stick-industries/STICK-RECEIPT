@@ -236,7 +236,7 @@ main{max-width:560px;margin:0 auto;padding:0 20px}
 .seccion{margin-top:24px}
 
 /* ── Dock: navegación inferior, solo iconos ── */
-nav.dock{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translate3d(-50%,0,0);
+nav.dock{position:fixed;bottom:16px;left:50%;transform:translate3d(-50%,0,0);
   will-change:transform;z-index:40;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;
   background:color-mix(in srgb, var(--bg) 72%, transparent);backdrop-filter:blur(40px) saturate(180%);
   -webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid rgba(255,255,255,.09);
@@ -246,17 +246,85 @@ html.light nav.dock{background:color-mix(in srgb, #ffffff 80%, transparent);bord
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 16px 40px rgba(21,22,27,.14),0 4px 14px rgba(21,22,27,.08)}
 body.pantalla-abierta nav.dock,body.pantalla-abierta .fab{opacity:0;pointer-events:none;transform:translate3d(-50%,24px,0)}
 body.pantalla-abierta .fab{transform:translate3d(0,24px,0)}
-.dock-pildora{position:absolute;top:6px;bottom:6px;left:0;border-radius:999px;background:var(--tinta);pointer-events:none;
-  width:var(--pw,0px);transform:translate3d(var(--px,0px),0,0);
-  transition:transform var(--t-muelle) var(--resorte),width var(--t-muelle) var(--resorte)}
-.dock-btn{position:relative;z-index:1;padding:10px 18px;border:none;background:transparent;border-radius:999px;
-  display:flex;align-items:center;justify-content:center;color:var(--zinc-400);transition:color .15s var(--suave)}
-.dock-btn svg{width:17px;height:17px;stroke-width:2.3}
-.dock-btn.on{color:var(--contratinta)}
-@media (prefers-reduced-motion:reduce){ .dock-pildora{transition:none} }
+/* Píldora por recorte (G15): una copia del dock pintada en claro, de la que solo se ve el trozo
+   elegido. El borde de adelante llega en 0,36 s y el de atrás en 0,55 s; nada rebota. */
+@property --dl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --dr{syntax:'<length>';inherits:false;initial-value:0px}
+.dock-capa{position:absolute;inset:0;border-radius:999px;display:flex;align-items:center;gap:4px;padding:6px;
+  background:var(--tinta);color:var(--contratinta);pointer-events:none;
+  clip-path:inset(6px var(--dr) 6px var(--dl) round 999px);
+  transition:--dl var(--tl,.36s) var(--salida),--dr var(--tr,.36s) var(--salida)}
+.dock-capa.quieta{transition:none}
+.dock-capa span{padding:10px 16px;display:flex;align-items:center;justify-content:center}
+.dock-btn{position:relative;padding:10px 16px;border:none;background:transparent;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;color:var(--zinc-400)}
+.dock-btn svg,.dock-capa svg{width:16px;height:16px;stroke-width:2.4}
+@media (prefers-reduced-motion:reduce){ .dock-capa,.riel-pildora{transition:none} }
+
+/* ── Riel lateral (G17, §9): el mismo dock, de pie, desde 768px ── */
+nav.riel{position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:40;display:none;flex-direction:column;
+  align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(37,38,38,.72);
+  backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
+  border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 16px 48px rgba(0,0,0,.45)}
+html.light nav.riel{background:rgba(255,255,255,.8);border-color:rgba(21,22,27,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 16px 40px rgba(21,22,27,.14)}
+.riel-pildora{position:absolute;left:6px;top:0;width:40px;height:40px;border-radius:999px;background:var(--tinta);
+  pointer-events:none;transform:translate3d(0,var(--py,6px),0);transition:transform var(--t-panel) var(--salida)}
+.riel-boton{position:relative;z-index:1;width:40px;height:40px;flex:none;border:none;border-radius:999px;background:transparent;
+  display:flex;align-items:center;justify-content:center;color:var(--zinc-400);
+  transition:color var(--t-hover) var(--suave),transform var(--t-toque) var(--salida)}
+.riel-boton svg{width:18px;height:18px;stroke-width:2.2}
+.riel-boton:active{transform:scale(.94)}
+.riel-boton.on{color:var(--contratinta)}
+.riel-sep{width:20px;height:1px;margin:4px 0;background:var(--linea-fuerte);flex:none}
+.riel-rotulo{position:absolute;left:calc(100% + 14px);top:50%;transform:translate(-6px,-50%);opacity:0;pointer-events:none;
+  white-space:nowrap;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;color:var(--contratinta);background:var(--tinta);
+  transition:opacity var(--t-hover) var(--suave),transform var(--t-menu) var(--salida)}
+@media (hover:hover){ .riel-boton:not(.on):hover{color:var(--zinc-100)}
+  .riel-boton:hover .riel-rotulo{opacity:1;transform:translate(0,-50%)} }
+.riel-boton:focus-visible .riel-rotulo{opacity:1;transform:translate(0,-50%)}
+@media (min-width:768px){ nav.riel{display:flex} nav.dock{display:none} #app{padding-left:92px;padding-bottom:48px} .fab{bottom:32px} }
+
+/* ── Hoja inferior (§11): Ajustes ── */
+.hoja-fondo{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:hoja-velo var(--t-menu) var(--suave) both}
+html.light .hoja-fondo{background:rgba(21,22,27,.40)}
+.hoja{display:flex;flex-direction:column;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow:hidden;outline:none;
+  background:var(--v-solido);border:1px solid var(--v-borde);border-bottom:0;border-radius:var(--v-radio) var(--v-radio) 0 0;
+  box-shadow:0 -20px 60px rgba(0,0,0,.45);animation:hoja-in var(--t-panel) var(--salida) both}
+.hoja-fondo.saliendo{animation:hoja-velo-out var(--t-menu) var(--suave) both;pointer-events:none}
+.hoja-fondo.saliendo .hoja{animation:hoja-out var(--t-menu) var(--suave) both}
+@keyframes hoja-velo{from{opacity:0}to{opacity:1}}
+@keyframes hoja-velo-out{from{opacity:1}to{opacity:0}}
+@keyframes hoja-in{from{opacity:0;transform:translateY(12px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes hoja-out{to{opacity:0;transform:translateY(calc(var(--baja,0px) + 40px))}}
+.hoja-cabeza{flex:none;padding:12px 18px 6px;touch-action:none;cursor:grab}
+.hoja-tirador{display:block;width:38px;height:4px;margin:0 auto 14px;border-radius:999px;background:var(--zinc-700)}
+.hoja-linea{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hoja-titulo{font-size:20px;line-height:32px;font-weight:700;letter-spacing:-.01em;color:var(--tinta)}
+.hoja-cerrar{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;border:none;border-radius:999px;
+  background:var(--v-fondo-2);color:var(--zinc-400);transition:transform var(--t-toque) var(--salida)}
+.hoja-cerrar::after{content:"";position:absolute;inset:-6px}
+.hoja-cerrar:active{transform:scale(.94)}
+.hoja-cerrar svg{width:16px;height:16px}
+.hoja-cuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:6px 18px calc(28px + env(safe-area-inset-bottom))}
+.hoja-bloque{margin-top:18px;padding-top:14px;border-top:1px solid var(--linea)}
+.hoja-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin-bottom:8px;
+  padding:12px 14px;border:none;border-radius:var(--v-radio);background:var(--v-fondo-2);font:inherit;font-size:14px;font-weight:600;
+  text-align:left;color:var(--zinc-100);transition:transform var(--t-toque) var(--salida)}
+html.light .hoja-fila,html.light .hoja-cerrar{background:rgba(21,22,27,.05)}
+.hoja-fila:active{transform:scale(.985)}
+.hoja-bloque>.hoja-fila:last-child{margin-bottom:0}
+.hoja-accion{flex:none;font-size:12px;font-weight:500;color:var(--zinc-500)}
+.hoja-accion.falta{color:var(--amber);font-weight:700}
+.hoja-fila.peligro{color:var(--rose)}
+@media (min-width:560px){ .hoja-fondo{align-items:center;padding:24px}
+  .hoja{max-height:88vh;border-bottom:1px solid var(--v-borde);border-radius:var(--v-radio)} }
+@media (prefers-reduced-motion:reduce){ .hoja,.hoja-fondo.saliendo .hoja{animation:none} }
 
 /* ── Disco flotante de 56px con + ── */
-.fab{position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:39;width:56px;height:56px;
+.fab{position:fixed;right:20px;bottom:96px;z-index:39;width:56px;height:56px;
   border-radius:999px;border:none;background:var(--tinta);color:var(--contratinta);
   display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px -10px rgba(0,0,0,.7);
   transition:transform .35s var(--resorte),opacity .28s var(--salida)}

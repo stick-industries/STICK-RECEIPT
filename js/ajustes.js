@@ -1,10 +1,10 @@
-/* Centro de ajustes: una Pantalla titulada «Ajustes» que se abre desde el avatar.
+/* Centro de ajustes: una hoja inferior titulada «Ajustes» que se abre desde el avatar o el riel.
    Orden fijo del sistema: identidad, preferencias, bloques propios, y lo destructivo al final.
    Cada bloque propio abre su formulario en otra Pantalla, cerrando primero la de ajustes. */
 
 import * as A from './almacen.js';
 import {esc, imagenAData, descargar, hoyISO, iniciales, aNumero} from './util.js';
-import {ICONOS, abrirPantalla, aviso, aplicarTema, temaActual, confirmarEn, comboHTML, colorHTML, rangoHTML} from './ui.js';
+import {ICONOS, abrirHoja, abrirPantalla, aviso, aplicarTema, temaActual, confirmarEn, comboHTML, colorHTML, rangoHTML} from './ui.js';
 import {CIUDADES, BANCOS, OPCIONES} from './opciones.js';
 
 
@@ -285,34 +285,32 @@ export const abrirAjustes = (alCambiar) => {
   const st = A.obtener();
   const e = st.emisor;
   const pendiente = !(e.nombre && e.numDoc);
-  const p = abrirPantalla({titulo: 'Ajustes', contenido: ''});
+  const p = abrirHoja({titulo: 'Ajustes'});
+  const fila = (id, texto, accion, falta) =>
+    `<button class="hoja-fila" data-abrir="${id}"><span>${texto}</span><span class="hoja-accion${falta ? ' falta' : ''}">${accion}</span></button>`;
   const pintar = () => {
     const claro = temaActual() === 'claro';
     p.cuerpo.innerHTML = `
-      <div class="reveal">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-          <div class="avatar" style="width:48px;height:48px;pointer-events:none">${e.logo ? `<img alt="" src="${e.logo}">` : esc(iniciales(e.nombre || e.comercial))}</div>
-          <div style="min-width:0;flex:1"><p class="trunca" style="font-size:14px;font-weight:700;color:var(--zinc-100)">${esc(e.nombre || 'Sin nombre todavía')}</p>
-            <p class="muted trunca">${esc([e.tipoDoc && e.numDoc ? `${e.tipoDoc} ${e.numDoc}` : '', e.comercial].filter(Boolean).join(' · ') || 'Complete sus datos de emisor')}</p></div>
-        </div>
-        <div style="border-top:1px solid var(--linea);padding-top:16px;margin-bottom:20px">
-          <p class="rotulo">Preferencias</p>
-          <button class="fila" data-tema><span class="izq">${claro ? ICONOS.sol : ICONOS.luna}<span>Tema ${claro ? 'claro' : 'oscuro'}</span></span><span class="der">Cambiar</span></button>
-        </div>
-        <div style="border-top:1px solid var(--linea);padding-top:16px;margin-bottom:20px">
-          <p class="rotulo">Mis documentos</p>
-          <button class="fila" data-abrir="emisor"><span class="izq">${ICONOS.usuario}<span>Datos del emisor</span></span>${pendiente ? '<span class="alerta">Pendiente</span>' : '<span class="der">Abrir</span>'}</button>
-          <button class="fila" data-abrir="marca"><span class="izq">${ICONOS.marca}<span>Logo, firma y color</span></span><span class="der">${e.logo || e.firma ? 'Configurada' : 'Abrir'}</span></button>
-          <button class="fila" data-abrir="pagos"><span class="izq">${ICONOS.tarjeta}<span>Métodos de pago</span></span><span class="der">${st.pagos.length ? st.pagos.length : 'Abrir'}</span></button>
-          <button class="fila" data-abrir="numeracion"><span class="izq">${ICONOS.numero}<span>Numeración</span></span><span class="der">Abrir</span></button>
-          <button class="fila" data-abrir="defaults"><span class="izq">${ICONOS.sliders}<span>Valores por defecto</span></span><span class="der">Abrir</span></button>
-          <button class="fila" data-abrir="respaldo"><span class="izq">${ICONOS.respaldo}<span>Respaldo</span></span><span class="der">Abrir</span></button>
-        </div>
-        <div style="border-top:1px solid var(--linea);padding-top:16px">
-          <div data-conf></div>
-          <button class="fila peligro" data-borrar-todo><span class="izq">${ICONOS.basura}<span>Borrar todos los datos de este dispositivo</span></span></button>
-        </div>
-      </div>`;
+      <div style="display:flex;align-items:center;gap:12px;margin-top:6px">
+        <div class="avatar" style="width:48px;height:48px;pointer-events:none">${e.logo ? `<img alt="" src="${e.logo}">` : esc(iniciales(e.nombre || e.comercial))}</div>
+        <div style="min-width:0;flex:1"><p class="trunca" style="font-size:14px;font-weight:700;color:var(--zinc-100)">${esc(e.nombre || 'Sin nombre todavía')}</p>
+          <p class="muted trunca">${esc([e.tipoDoc && e.numDoc ? `${e.tipoDoc} ${e.numDoc}` : '', e.comercial].filter(Boolean).join(' · ') || 'Complete sus datos de emisor')}</p></div>
+      </div>
+      <section class="hoja-bloque"><p class="rotulo">Preferencias</p>
+        <button class="hoja-fila" data-tema><span>Tema ${claro ? 'claro' : 'oscuro'}</span><span class="hoja-accion">Cambiar</span></button>
+      </section>
+      <section class="hoja-bloque"><p class="rotulo">Mis documentos</p>
+        ${fila('emisor', 'Datos del emisor', pendiente ? 'Pendiente' : 'Abrir', pendiente)}
+        ${fila('marca', 'Logo, firma y color', 'Abrir')}
+        ${fila('pagos', 'Métodos de pago', st.pagos.length || 'Abrir')}
+        ${fila('numeracion', 'Numeración', 'Abrir')}
+        ${fila('defaults', 'Valores por defecto', 'Abrir')}
+      </section>
+      <section class="hoja-bloque"><p class="rotulo">Tus datos</p>
+        ${fila('respaldo', 'Respaldo', 'Abrir')}
+        <div data-conf></div>
+        <button class="hoja-fila peligro" data-borrar-todo><span>Borrar todo</span><span class="hoja-accion">De este dispositivo</span></button>
+      </section>`;
   };
   pintar();
   const ir = {emisor: abrirEmisor, marca: abrirMarca, pagos: abrirPagos, numeracion: abrirNumeracion, defaults: abrirDefaults, respaldo: abrirRespaldo};
@@ -320,8 +318,9 @@ export const abrirAjustes = (alCambiar) => {
     const b = ev.target.closest('button');
     if (!b) return;
     if (b.dataset.tema !== undefined) { aplicarTema(temaActual() === 'claro' ? 'oscuro' : 'claro'); st.prefs.tema = temaActual(); A.guardar(); pintar(); return; }
-    if (b.dataset.abrir) { const f = ir[b.dataset.abrir]; p.cerrar(true); f(alCambiar); return; }
+    if (b.dataset.abrir) { const f = ir[b.dataset.abrir]; p.cerrar(); f(alCambiar); return; }
     if (b.dataset.borrarTodo !== undefined) {
+      if (p.cuerpo.querySelector('.confirma')) return;
       const ok = await confirmarEn(p.cuerpo.querySelector('[data-conf]'), 'Se borrarán documentos, clientes, firma, logo y ajustes de este dispositivo. Si no tiene un respaldo, no se pueden recuperar.', 'Borrar todo');
       if (ok) { A.borrarTodo(); aviso('Datos borrados'); alCambiar(); p.cerrar(); }
     }

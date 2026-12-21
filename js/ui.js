@@ -9,6 +9,9 @@ export const ICONOS = {
   recargar: I('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>'),
   volver: I('<path d="M15 18l-6-6 6-6"/>'),
   mas: I('<path d="M12 5v14M5 12h14"/>'),
+  cerrar: I('<path d="M18 6L6 18M6 6l12 12"/>'),
+  // Símbolo de inicio de la familia STICK: los cuatro cuadros del dock de STICK SHELL (§8).
+  inicio: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7.9" height="7.9" rx="2.4"/><rect x="13.1" y="3" width="7.9" height="7.9" rx="2.4"/><rect x="3" y="13.1" width="7.9" height="7.9" rx="2.4"/><rect x="13.1" y="13.1" width="7.9" height="7.9" rx="2.4"/></svg>',
   menos: I('<path d="M5 12h14"/>'),
   nuevo: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15h6"/>'),
   historial: I('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>'),
@@ -74,7 +77,8 @@ export const aviso = (texto, error = false) => {
 const pila = [];
 const actualizarBloqueo = () => {
   document.body.classList.toggle('bloqueado', pila.length > 0);
-  document.body.classList.toggle('pantalla-abierta', pila.length > 0);
+  // La hoja deja el dock debajo del velo; solo una Pantalla lo aparta.
+  document.body.classList.toggle('pantalla-abierta', pila.some((x) => x.classList.contains('pantalla')));
 };
 
 export const abrirPantalla = ({titulo, ancha = false, contenido, alCerrar}) => {
@@ -123,8 +127,71 @@ export const abrirPantalla = ({titulo, ancha = false, contenido, alCerrar}) => {
   return {el, cuerpo, cerrar, titulo: (t) => { el.querySelector('h1').textContent = t; }};
 };
 
+/* ── Hoja inferior (§11) ──
+   Sube sobre la app oscurecida. Se cierra con la X, tocando fuera, Escape o bajándola del tirador. */
+export const abrirHoja = ({titulo}) => {
+  const previo = document.activeElement;
+  const el = document.createElement('div');
+  el.className = 'hoja-fondo';
+  el.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" tabindex="-1">
+      <div class="hoja-cabeza"><span class="hoja-tirador"></span>
+        <div class="hoja-linea"><h2 class="hoja-titulo"></h2><button class="hoja-cerrar" aria-label="Cerrar">${ICONOS.cerrar}</button></div></div>
+      <div class="hoja-cuerpo"></div></div>`;
+  const hoja = el.firstElementChild;
+  const cabeza = el.querySelector('.hoja-cabeza');
+  hoja.setAttribute('aria-label', titulo);
+  el.querySelector('.hoja-titulo').textContent = titulo;
+  document.body.appendChild(el);
+  pila.push(el);
+  actualizarBloqueo();
+  hoja.focus({preventScroll: true});
+
+  let cerrada = false;
+  const cerrar = () => {
+    if (cerrada) return;
+    cerrada = true;
+    document.removeEventListener('keydown', tecla);
+    el.classList.add('saliendo');
+    pila.splice(pila.indexOf(el), 1);
+    actualizarBloqueo();
+    setTimeout(() => el.remove(), 230);
+    previo?.focus?.({preventScroll: true});
+  };
+  const tecla = (e) => { if (e.key === 'Escape' && pila[pila.length - 1] === el) cerrar(); };
+  document.addEventListener('keydown', tecla);
+  el.addEventListener('click', (e) => { if (e.target === el) cerrar(); });
+  el.querySelector('.hoja-cerrar').addEventListener('click', cerrar);
+
+  // Bajarla desde el tirador: sigue al dedo y, pasados 90 px, se cierra.
+  let y0 = null;
+  let baja = 0;
+  cabeza.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    y0 = e.clientY;
+    baja = 0;
+    hoja.style.animation = 'none';
+    hoja.style.transition = 'none';
+    cabeza.setPointerCapture(e.pointerId);
+  });
+  cabeza.addEventListener('pointermove', (e) => {
+    if (y0 === null) return;
+    baja = Math.max(0, e.clientY - y0);
+    hoja.style.transform = `translateY(${baja}px)`;
+  });
+  const soltar = () => {
+    if (y0 === null) return;
+    y0 = null;
+    if (baja > 90) { hoja.style.setProperty('--baja', `${baja}px`); hoja.style.animation = ''; cerrar(); return; }
+    hoja.style.transition = 'transform var(--t-panel) var(--salida)';
+    hoja.style.transform = 'none';
+  };
+  cabeza.addEventListener('pointerup', soltar);
+  cabeza.addEventListener('pointercancel', soltar);
+  return {el, cuerpo: el.querySelector('.hoja-cuerpo'), cerrar};
+};
+
 export const cerrarTodas = () => {
-  [...pila].reverse().forEach((el) => el.querySelector('[data-volver]')?.click());
+  [...pila].reverse().forEach((el) => (el.querySelector('[data-volver]') || el.querySelector('.hoja-cerrar'))?.click());
 };
 
 
@@ -198,25 +265,56 @@ document.addEventListener('input', (e) => {
   }
 });
 
-/* ── Dock: una sola píldora que viaja ── */
-export const montarDock = (nav, alElegir) => {
-  const pildora = nav.querySelector('.dock-pildora');
-  const botones = [...nav.querySelectorAll('.dock-btn')];
-  const mover = (btn) => {
-    const r = btn.getBoundingClientRect();
-    const n = nav.getBoundingClientRect();
-    nav.style.setProperty('--px', `${r.left - n.left - 1}px`);
-    nav.style.setProperty('--pw', `${r.width}px`);
+/* ── Navegación: dock en el celular y riel desde 768px, con las mismas secciones ──
+   Se construyen una sola vez; después solo se mueven las píldoras. */
+export const montarNavegacion = ({dock, riel, secciones, alElegir, alAjustes}) => {
+  dock.innerHTML = secciones.map((s) => `<button class="dock-btn" data-vista="${s.id}" aria-label="${s.texto}" title="${s.texto}">${s.icono}</button>`).join('')
+    + `<div class="dock-capa quieta" aria-hidden="true">${secciones.map((s) => `<span>${s.icono}</span>`).join('')}</div>`;
+  riel.innerHTML = '<span class="riel-pildora" aria-hidden="true"></span>'
+    + secciones.map((s) => `<button class="riel-boton" data-vista="${s.id}" aria-label="${s.texto}">${s.icono}<span class="riel-rotulo">${s.texto}</span></button>`).join('')
+    + `<span class="riel-sep"></span><button class="riel-boton" data-mando aria-label="Ajustes">${ICONOS.ajustes}<span class="riel-rotulo">Ajustes</span></button>`;
+  const capa = dock.querySelector('.dock-capa');
+  const pildora = riel.querySelector('.riel-pildora');
+  let actual = secciones[0].id;
+  const marcar = (raiz) => {
+    let activo = null;
+    raiz.querySelectorAll('[data-vista]').forEach((b) => {
+      const on = b.dataset.vista === actual;
+      b.classList.toggle('on', on);
+      if (on) { b.setAttribute('aria-current', 'page'); activo = b; } else b.removeAttribute('aria-current');
+    });
+    return activo;
+  };
+  const mover = (inmediato) => {
+    const r = marcar(riel);
+    if (r && r.offsetWidth) pildora.style.setProperty('--py', `${r.offsetTop}px`);
+    const b = marcar(dock);
+    if (!b || !b.offsetWidth) return; // oculto: no se puede medir
+    const izq = b.offsetLeft;
+    const antes = parseFloat(capa.style.getPropertyValue('--dl'));
+    const quieto = inmediato || Number.isNaN(antes);
+    capa.classList.toggle('quieta', quieto);
+    if (!quieto) {
+      // El borde de adelante llega primero y el de atrás lo sigue.
+      capa.style.setProperty('--tl', izq > antes ? '.55s' : '.36s');
+      capa.style.setProperty('--tr', izq > antes ? '.36s' : '.55s');
+    }
+    capa.style.setProperty('--dl', `${izq}px`);
+    capa.style.setProperty('--dr', `${dock.clientWidth - izq - b.offsetWidth}px`);
   };
   const elegir = (id, silencioso) => {
-    botones.forEach((b) => b.classList.toggle('on', b.dataset.vista === id));
-    const b = botones.find((x) => x.dataset.vista === id);
-    if (b) mover(b);
+    if (!silencioso && id === actual) return;
+    actual = id;
+    mover(silencioso);
     if (!silencioso) alElegir(id);
   };
-  botones.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.vista)));
-  window.addEventListener('resize', () => { const on = botones.find((b) => b.classList.contains('on')); if (on) mover(on); });
-  return {elegir, pildora};
+  [dock, riel].forEach((n) => n.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b?.dataset.vista) elegir(b.dataset.vista);
+    else if (b) alAjustes();
+  }));
+  window.addEventListener('resize', () => mover(true), {passive: true});
+  return {elegir};
 };
 
 /** Confirmación en el sitio: sustituye a un modal. Devuelve una promesa. */
