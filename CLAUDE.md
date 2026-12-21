@@ -8,6 +8,20 @@ Bitácora viva. **Leer primero, siempre, antes de tocar nada.**
 - **Publicado el 2026-12-20**, con su visto bueno, y revisado en línea.
 - Service worker `stickreceipt-v1.3.0`. El acento `#15161b` de los documentos PDF no se tocó: es del documento, no de la app.
 
+## v1.6.0 — vista de iPad y computador (UI SYSTEM §5.5, 2026-12-21) — local, sin publicar
+Service worker `stickreceipt-v1.6.0`. Todo el CSS va en el bloque «v1.6.0» al final de `estilos.css`; en `js/app.js` solo
+se envolvieron las piezas (`.nv-dos`, `.nv-principal`, `.nv-lateral`, `.hi-filtros`, `.hi-lista`, `.cl-lista`).
+- **El celular no cambia.** Desde 768 px el contenido sube de 560 a 1440 px.
+- **Inicio:** los cinco tipos en tres columnas (cinco desde 1280 px). Desde 1024 px los tipos van a la izquierda y los recientes
+  a la derecha (7 y 5; 8 y 4 desde 1280). Entre 768 y 1023 px los recientes van debajo, en dos columnas.
+- **Historial:** las cuatro cifras en una franja con divisores, la de «Por cobrar» más grande. El buscador y el filtro en una
+  fila. Los documentos en tarjetas lado a lado (dos columnas, tres desde 1280 px). **No van en tabla** porque cada documento
+  lleva sus acciones (pagado, convertir, duplicar, PDF).
+- **Clientes:** tarjetas en dos columnas, tres desde 1024 px.
+- El editor no cambia: ya tenía dos columnas con la vista previa del PDF desde 980 px.
+- **Verificado** en local (`localhost:8732`) con 8 documentos y 4 clientes ficticios, borrados al terminar. Medido en 375, 768,
+  820, 1024, 1180, 1440 y 1920 px, en las tres vistas: sin desborde horizontal ni errores de consola. Capturas en oscuro y claro.
+
 ## v1.5.0 — dock, riel, inicio y ajustes como BUDGETS (2026-12-21)
 **Publicado el 2026-12-21** con el visto bueno del Señor Stick. Service worker `stickreceipt-v1.5.0`.
 - **Dock:** píldora por recorte, sin rebote, a 16 px del borde (UI SYSTEM §8). El anterior rebotaba y era más ancho: es el que él notó «raro».

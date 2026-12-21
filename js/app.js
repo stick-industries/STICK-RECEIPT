@@ -93,6 +93,7 @@ const pintarNuevo = () => {
   const recientes = [...st.docs].sort((a, b) => b.editado - a.editado).slice(0, 3);
   $('#v-nuevo').innerHTML = `
     <div class="vista-cab animate-page"><h1 class="h1">Nuevo documento</h1></div>
+    <div class="nv-dos"><div class="nv-principal">
     ${faltan ? `<div class="card pad arranque"><b>Faltan sus datos</b>
       <p class="sub">Cargue su respaldo y quedan listos sus datos, cuentas, logo, firma y clientes.</p>
       <div class="btn-fila"><button class="btn-primary" data-cargar>${ICONOS.subir} Cargar respaldo</button>
@@ -101,7 +102,9 @@ const pintarNuevo = () => {
     <div class="tipos reveal">${Object.entries(A.TIPOS_DOC).map(([k, t]) => `
       <button class="tipo" data-tipo="${k}"><span class="ico">${INFO_TIPO[k]}</span>
         <span class="tx"><b>${esc(t.nombre)}</b><span class="num">${esc(A.proximoNumero(k))}</span></span></button>`).join('')}</div>
-    ${recientes.length ? `<div class="seccion"><p class="rotulo">Recientes</p><div class="lista">${recientes.map(itemDoc).join('')}</div></div>` : ''}`;
+    </div><div class="nv-lateral">
+    ${recientes.length ? `<div class="seccion"><p class="rotulo">Recientes</p><div class="lista">${recientes.map(itemDoc).join('')}</div></div>` : ''}
+    </div></div>`;
   $('#v-nuevo').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -163,12 +166,14 @@ const pintarHistorial = () => {
       <div class="stat"><div class="sv num">${docs.length}</div><div class="sl">Documentos</div></div>
     </div>
     <div class="seccion">
+      <div class="hi-filtros">
       <div class="buscador"><input type="search" data-buscar placeholder="Buscar por número, cliente o concepto" value="${esc(filtro.texto)}" aria-label="Buscar documentos"></div>
       <div class="field"><label>Mostrar</label><select data-filtro>
         <option value="todos"${filtro.tipo === 'todos' ? ' selected' : ''}>Todos los documentos</option>
         ${Object.entries(A.TIPOS_DOC).map(([k, x]) => `<option value="${k}"${filtro.tipo === k ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')}
       </select></div>
-      <div class="lista reveal" data-lista>${visibles.map(itemDoc).join('') ||
+      </div>
+      <div class="lista hi-lista reveal" data-lista>${visibles.map(itemDoc).join('') ||
         `<div class="vacio"><div class="ei">${ICONOS.historial}</div>${docs.length ? 'Ningún documento coincide con el filtro.' : 'Todavía no ha emitido ningún documento.'}</div>`}</div>
     </div>`;
   const cont = $('#v-historial');
@@ -217,7 +222,7 @@ const pintarClientes = () => {
   const cl = A.obtener().clientes;
   $('#v-clientes').innerHTML = `
     <div class="vista-cab animate-page"><h1 class="h1">Clientes</h1></div>
-    <div class="lista reveal">${cl.map((c) => `
+    <div class="lista cl-lista reveal">${cl.map((c) => `
       <button class="item" data-c="${esc(c.id)}"><div class="r1"><b class="trunca">${esc(c.nombre)}</b></div>
         <div class="r2"><span class="trunca">${esc([c.doc ? `${c.tipoDoc} ${c.doc}` : '', c.ciudad].filter(Boolean).join(' · ') || 'Sin más datos')}</span></div></button>`).join('') ||
       `<div class="vacio"><div class="ei">${ICONOS.clientes}</div>Todavía no hay clientes guardados.<br>Se guardan solos al emitir un documento, o con el botón +.</div>`}</div>`;

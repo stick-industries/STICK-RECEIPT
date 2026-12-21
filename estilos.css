@@ -550,3 +550,40 @@ html:not(.light) .pill.on{border-color:var(--tinta)}
 /* Cabecera §7: la flecha de la marca a la izquierda, los dos controles a la derecha */
 .flecha{width:58px;height:20px;flex:none;color:var(--tinta)}
 .top-der{display:flex;align-items:center;gap:14px}
+
+/* ── v1.6.0: vista de iPad y computador (STICK UI SYSTEM §5.5) ──
+   El celular no cambia. Desde 768 px el contenido llega a 1440 px, los tipos van en tres
+   columnas, las listas pasan a tarjetas lado a lado y las cifras del historial a una franja con
+   divisores (la primera, más grande). Desde 1024 px el inicio se parte: tipos a la izquierda y
+   recientes a la derecha (7 y 5; 8 y 4 desde 1280). Los documentos son tarjetas con acciones
+   (pagado, convertir, duplicar, PDF), por eso van lado a lado y no en tabla. */
+@media (min-width:768px){
+  main,.top-inner{max-width:1440px}
+  .tipos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tipo:last-child:nth-child(odd){grid-column:auto;flex-direction:column;align-items:flex-start}
+  .nv-lateral .lista,.hi-lista,.cl-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .hi-lista>.vacio,.cl-lista>.vacio{grid-column:1/-1}
+  html .stat-grid{grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:0;padding:4px 0;background:var(--v-fondo);
+    border:1px solid var(--v-borde);border-radius:var(--v-radio);box-shadow:var(--v-filo),var(--v-sombra)}
+  html .stat-grid .stat{background:none;border:0;border-left:1px solid var(--linea);border-radius:0;padding:14px 22px}
+  html .stat-grid .stat:first-child{border-left:0}
+  .stat-grid .stat:first-child .sv{font-size:30px}
+  .hi-filtros{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+  .hi-filtros .buscador,.hi-filtros .field{margin-bottom:0}
+  .hi-filtros .buscador{flex:1;min-width:0}
+  .hi-filtros .field{flex:0 0 240px}
+}
+@media (min-width:1024px){
+  .nv-dos{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:start}
+  .nv-principal{grid-column:1/8;min-width:0}
+  .nv-lateral{grid-column:8/13;min-width:0}
+  .nv-lateral .seccion{margin-top:0}
+  .nv-lateral .lista{display:flex}
+  .cl-lista{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1280px){
+  .nv-principal{grid-column:1/9}
+  .nv-lateral{grid-column:9/13}
+  .tipos{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .hi-lista{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
