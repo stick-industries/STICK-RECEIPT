@@ -44,7 +44,7 @@ se envolvieron las piezas (`.nv-dos`, `.nv-principal`, `.nv-lateral`, `.hi-filtr
 - **Convertir** (`CONVERSIONES`, `convertirDoc`): cotización → cobro u orden; orden → cobro o acta; cobro → recibo. El recibo
   lleva el número de la cuenta como referencia y, si no queda saldo, la marca como pagada.
 - **Ítems ya usados** (`itemsFrecuentes`) en un menú del editor, y días que lleva por cobrar cada cuenta.
-- **Logo:** el Señor Stick eligió la opción A (recibo con borde dentado). De ella salen `LOGO.png` y los cuatro íconos. Fuente: `Downloads/logos-stick-receipt/opcion-a.png`.
+- **Logo:** el Señor Stick eligió la opción A (recibo con borde dentado). De ella salen `LOGO.png` y los cuatro íconos. Fuente: `05. STICK INDUSTRIES/99. MARCA/08. PROPUESTAS/02. LOGOS RECEIPT/opcion-a.png`.
 - **Verificado** en local con datos ficticios, en 375 px oscuro y 1280 px claro, sin errores de consola; pruebas de `tools/` en orden. Falta un iPhone real.
 
 ## Flecha en la cabecera (UI SYSTEM §6 y §7, 2026-12-21)
